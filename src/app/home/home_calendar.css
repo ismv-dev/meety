@@ -1,0 +1,22 @@
+/* Indicadores de colores debajo del número del día */
+.evento-azul .mat-calendar-body-cell-content::after,
+.evento-rojo .mat-calendar-body-cell-content::after,
+.evento-amarillo .mat-calendar-body-cell-content::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.evento-azul .mat-calendar-body-cell-content::after { background-color: #2196F3; }
+.evento-rojo .mat-calendar-body-cell-content::after { background-color: #F44336; }
+.evento-amarillo .mat-calendar-body-cell-content::after { background-color: #FFEB3B; }
+
+/* Asegura espacio relativo para el punto indicador */
+.mat-calendar-body-cell-content {
+  position: relative !important;
+}

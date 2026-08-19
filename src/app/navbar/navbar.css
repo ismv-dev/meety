@@ -1,0 +1,51 @@
+:root {
+  --primary-color: #ffc400;
+  --secondary-color: #fff;
+  --tertiary-color: #000;
+  --quaternary-color: #f0f0f0;
+  --quinary-color: #e0e0e0;
+  --senary-color: #d0d0d0;
+  --septenary-color: #c0c0c0;
+  --octonary-color: #b0b0b0;
+  --nonary-color: #a0a0a0;
+  --denary-color: #909090;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary-color: #ffc400;
+    --secondary-color: #333;
+    --tertiary-color: #f0f0f0;
+    --quaternary-color: #e0e0e0;
+    --quinary-color: #d0d0d0;
+    --senary-color: #c0c0c0;
+    --septenary-color: #b0b0b0;
+  }
+}
+
+.navbar {
+  background-color: #ff9d00;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+}
+
+navbar-item {
+  border-radius: 500px;
+  padding: 5px 0;
+}
+
+navbar-item:hover {
+  transition: 500ms;
+  background-color: #ffbf00;
+}
+
+.login-button {
+  background-color: #00d9ff;
+}
+
+.login-button:hover {
+  background-color: #7decff;
+}
