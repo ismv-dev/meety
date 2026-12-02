@@ -1,0 +1,94 @@
+services:
+  # ==========================================
+  # Producción (SSR en puerto 4000)
+  # ==========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: meety_app
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - DATABASE_URL=postgres://meety_user:meety_password@postgres:5432/meety_db
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=meety_user
+      - DB_PASSWORD=meety_password
+      - DB_NAME=meety_db
+      - JWT_SECRET=meety-super-secret-jwt-key-2026
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - meety_network
+
+  # ==========================================
+  # Desarrollo (Live reload en puerto 4100)
+  # ==========================================
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: meety_app_dev
+    restart: unless-stopped
+    ports:
+      - "4100:4100"
+    environment:
+      - NODE_ENV=development
+      - PORT=4100
+      - DATABASE_URL=postgres://meety_user:meety_password@postgres:5432/meety_db
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=meety_user
+      - DB_PASSWORD=meety_password
+      - DB_NAME=meety_db
+      - JWT_SECRET=meety-super-secret-jwt-key-2026
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./angular.json:/app/angular.json:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./tsconfig.app.json:/app/tsconfig.app.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - meety_network
+
+  # ==========================================
+  # Base de Datos PostgreSQL
+  # ==========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: meety_postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: meety_user
+      POSTGRES_PASSWORD: meety_password
+      POSTGRES_DB: meety_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meety_user -d meety_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    networks:
+      - meety_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  meety_network:
+    driver: bridge

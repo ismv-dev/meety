@@ -8,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../core/services/auth.service';
 
 export interface CountryCode {
   name: string;
@@ -47,6 +48,7 @@ export const passwordMatchValidator: ValidatorFn = (
 })
 export class Register {
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   readonly isSubmitting = signal(false);
   readonly isSuccess = signal(false);
@@ -123,7 +125,7 @@ export class Register {
       email: ['', [Validators.required, Validators.email]],
       countryCode: ['+52', [Validators.required]],
       phone: ['', [Validators.required, Validators.pattern(/^[0-9]{7,15}$/)]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]],
     },
     { validators: passwordMatchValidator }
@@ -170,11 +172,28 @@ export class Register {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    // Registro completado
-    setTimeout(() => {
-      this.isSubmitting.set(false);
-      this.isSuccess.set(true);
-    }, 500);
+    const formVal = this.registerForm.getRawValue();
+
+    this.authService
+      .register({
+        firstName: formVal.firstName || '',
+        lastName: formVal.lastName || '',
+        age: Number(formVal.age) || 18,
+        email: formVal.email || '',
+        countryCode: formVal.countryCode || '+52',
+        phone: formVal.phone || '',
+        password: formVal.password || '',
+      })
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.isSuccess.set(true);
+        },
+        error: (err: Error) => {
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err.message);
+        },
+      });
   }
 }
 

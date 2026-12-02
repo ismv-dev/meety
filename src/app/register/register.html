@@ -24,6 +24,12 @@
         </div>
       </div>
     } @else {
+      @if (errorMessage()) {
+        <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
         <!-- Nombres y Apellidos -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

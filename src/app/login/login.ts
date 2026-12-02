@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -10,6 +11,8 @@ import { RouterLink } from '@angular/router';
 })
 export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -17,7 +20,7 @@ export class Login {
 
   readonly loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
   toggleShowPassword(): void {
@@ -40,6 +43,20 @@ export class Login {
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
+
+    const { email, password } = this.loginForm.getRawValue();
+
+    this.authService.login({ email, password }).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.router.navigate(['/']);
+      },
+      error: (err: Error) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(err.message);
+      },
+    });
   }
 }
+
 

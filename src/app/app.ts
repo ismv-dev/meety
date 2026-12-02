@@ -9,5 +9,5 @@ import { Navbar } from './navbar/navbar';
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('meety');
+  readonly title = signal('meety');
 }
